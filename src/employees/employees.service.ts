@@ -1,20 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
-import e from 'express';
-import { Employee } from './entities/employee.entity.js';
+import { v4 as uuidv4 } from 'uuid'
 
 @Injectable()
 export class EmployeesService {
   private employees: CreateEmployeeDto[]  = [
   {
-    id: 1,
-    name: "Pedro",
+    id: uuidv4(),
+    name: "Pedro", 
     lastName: "Juárez",
     phone: "4444444444"
   },
   {
-    id: 2,
+    id: uuidv4(),
     name: "Richi",
     lastName: "Martínez",
     phone: "4191046799"
@@ -22,42 +21,43 @@ export class EmployeesService {
   ]
 
   create(createEmployeeDto: CreateEmployeeDto) {
-    createEmployeeDto.id = this.employees.length + 1;
-    this.employees.push(createEmployeeDto)
-    return createEmployeeDto 
+    createEmployeeDto.id = uuidv4();
+    this.employees.push(createEmployeeDto);
+    return createEmployeeDto;
   }
 
   findAll() {
-    return this.employees
+    return this.employees;
 
   }
 
-  findOne(id: number) {
+  findOne(id: string) {
     const employee = this.employees.find((employee) => employee.id === id);
+    if (!employee) throw new NotFoundException();
     return employee;
   }
 
-  update(id: number, updateEmployeeDto: UpdateEmployeeDto) {
-    const employee = this.findOne(id);
-    if (!employee) {
-      return undefined;
+  update(id: string, updateEmployeeDto: UpdateEmployeeDto) {
+    let employeeToUpdate = this.findOne(id);
+    if (!employeeToUpdate) throw new NotFoundException();
+    employeeToUpdate = {
+      ...employeeToUpdate,
+      ...updateEmployeeDto,
     }
-
-    const updatedEmployee = {
-      ...employee,
-      ...updateEmployeeDto
-    };
     this.employees = this.employees.map((employee) => {
-      if (employee.id === id){
-        employee = updatedEmployee;
+      if(employee.id === id ){
+        employee = employeeToUpdate;
       }
-      return employee
+      return employee;
     })
-    return updatedEmployee
+    return employeeToUpdate;
+
+
   }
 
-  remove(id: number) {
+  remove(id: string) {
+    this.findOne(id);
     this.employees = this.employees.filter((employee) => employee.id != id);
-    return this.employees
+    return this.employees;
   }
 }
