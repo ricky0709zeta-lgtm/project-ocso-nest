@@ -31,6 +31,7 @@ export class ProductsService {
 
   ] 
   create(createProductDto: CreateProductDto) {
+    if (!createProductDto.productId) createProductDto.productId = uuid(); 
     createProductDto.productId = uuid();
     createProductDto.provider = uuid();
     this.products.push(createProductDto);
